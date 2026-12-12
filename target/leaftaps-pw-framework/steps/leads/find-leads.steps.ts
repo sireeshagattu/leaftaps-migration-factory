@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { Then, When } from '../bdd';
-import { uniqueValue, valueOf, uniquePhone } from '../support/legacy-values';
+import { uniqueValue, valueOf, uniquePhone, uniqueEmail } from '../support/legacy-values';
 
 // Legacy FindLeadsPage.typeFirstName (src/main/java/pages/FindLeadsPage.java:23)
 When(/^Type first name in Find Leads Page as (.*)$/, async ({ findLeadsPage, ctx }, firstName: string) => {
@@ -55,4 +55,14 @@ When('Click Phone tab in Find Leads Page', async ({ findLeadsPage }) => {
 // Legacy FindLeadsPage.typePhoneNumber (src/main/java/pages/FindLeadsPage.java:47)
 When(/^Type phone number in Find Leads Page as (.*)$/, async ({ findLeadsPage, ctx }, phoneNumber: string) => {
   await findLeadsPage.phoneNumber.fill(uniquePhone(ctx, phoneNumber));
+});
+
+// Legacy FindLeadsPage.clickEmailTab (src/main/java/pages/FindLeadsPage.java:53)
+When('Click Email tab in Find Leads Page', async ({ findLeadsPage }) => {
+  await findLeadsPage.emailTab.click();
+});
+
+// Legacy FindLeadsPage.typeEmailAddress (src/main/java/pages/FindLeadsPage.java:59)
+When(/^Type email address in Find Leads Page as (.*)$/, async ({ findLeadsPage, ctx }, email: string) => {
+  await findLeadsPage.emailAddress.fill(uniqueEmail(ctx, email));
 });
