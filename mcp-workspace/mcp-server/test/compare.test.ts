@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { after, describe, it } from "node:test";
 import { analyzeTest, resolveTest } from "../src/analyze/test.js";
-import { CompareError, compareTest, legacyKey, plainRegex } from "../src/compare/compare.js";
+import { CompareError, compareTest, legacyKey, pairAssertions, plainRegex } from "../src/compare/compare.js";
 import { cucumberToRegex, TargetIndex } from "../src/compare/target.js";
 import { selectorKey, traceScenario, xpathKey } from "../src/compare/trace.js";
 import { convertTest } from "../src/migrate/convert.js";
@@ -36,6 +36,37 @@ describe("compare_results building blocks", () => {
     assert.equal(legacyKey({ by: "id", source: "literal", value: "banner" }), "id:banner");
     assert.equal(legacyKey({ by: "linkText", source: "i18n", key: "home_leads", values: { en: "Leads" } }), "link:Leads");
     assert.equal(legacyKey({ by: "xpath", source: "dynamic", expr: '"//div[" + x + "]"' }), undefined);
+  });
+
+  it("pairs Assert.assertEquals/assertNotEquals written in a test with expect(...).toBe/.not.toBe (TC016)", () => {
+    type Legacy = Parameters<typeof pairAssertions>[0];
+    type Expect = Parameters<typeof pairAssertions>[1][number];
+    const msg = "The duplicate must get a new lead id";
+    const notEquals = { op: "assert", wrapper: "Assert.assertNotEquals", intent: "testng", args: ["copyId", "originalId", JSON.stringify(msg)], line: 52, step: null, at: "src/main/java/tests/TC016.java:52" } as unknown as Legacy[number];
+    const valueExpect = (negated: boolean, expected: { text: string; literal?: string }, message = msg): Expect => ({
+      matcher: "toBe", negated, soft: false, subject: { kind: "value", text: "valueOf(ctx, actual)" }, args: [expected],
+      code: `expect(valueOf(ctx, actual), '${message}')${negated ? ".not" : ""}.toBe(${expected.text})`,
+      at: "steps/leads/legacy-checks.steps.ts:7", step: "Check that {copyId} differs from {originalId}", via: [],
+    });
+    const runtime = { text: "valueOf(ctx, expected)" };
+
+    const same = pairAssertions([notEquals], [valueExpect(true, runtime)]);
+    assert.equal(same.pairs[0]!.status, "matched");
+    assert.deepEqual(same.pairs[0]!.checks, { element: "same", matcher: "same", value: "runtime" });
+    assert.match(same.pairs[0]!.legacy.expected!, /copyId differs from originalId/);
+    assert.equal(same.extras.length, 0, "the converted expect is no longer an extra");
+
+    const flipped = pairAssertions([notEquals], [valueExpect(false, runtime)]);
+    assert.equal(flipped.pairs[0]!.status, "differs");
+    assert.equal(flipped.pairs[0]!.checks!.matcher, "different");
+    assert.ok(flipped.pairs[0]!.notes.some((n) => /equals versus differs/.test(n)));
+
+    const equalsLiteral = { ...notEquals, wrapper: "Assert.assertEquals", args: ["status", '"Assigned"'] } as Legacy[number];
+    assert.equal(pairAssertions([equalsLiteral], [valueExpect(false, { text: "'Assigned'", literal: "Assigned" })]).pairs[0]!.checks!.value, "same");
+    assert.equal(pairAssertions([equalsLiteral], [valueExpect(false, { text: "'Open'", literal: "Open" })]).pairs[0]!.status, "differs");
+
+    const assertTrue = { ...notEquals, wrapper: "Assert.assertTrue", args: ["ok"] } as Legacy[number];
+    assert.equal(pairAssertions([assertTrue], [valueExpect(true, runtime)]).pairs[0]!.status, "not_compared", "other TestNG asserts are still compared by hand");
   });
 
   it("reads plain-text regexes as exact or partial, and anything else as a pattern", () => {

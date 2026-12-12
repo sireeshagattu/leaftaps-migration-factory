@@ -76,6 +76,29 @@ export function legacyExpected(v: ValueRef | undefined): Expected {
   return { kind: "unknown", text: v.expr ?? v.source };
 }
 
+/**
+ * A TestNG `Assert.assertEquals/assertNotEquals` written in the test compares two values, not an
+ * element. migrate_test writes it as `expect(actual[, message]).toBe(expected)` (`.not` for NotEquals),
+ * so it pairs with a Playwright value expect of the same polarity. Other `Assert.*` stay not_compared.
+ */
+function valueAssert(a: LegacyAssertion): { negated: boolean; actual: string; expected: string; message?: string } | undefined {
+  const m = /^Assert\.assert(Not)?Equals$/.exec(a.wrapper);
+  if (a.intent !== "testng" || !m || !a.args || a.args.length < 2) return undefined;
+  const message = a.args[2] !== undefined ? /^"((?:[^"\\]|\\.)*)"$/.exec(a.args[2].trim())?.[1] : undefined;
+  return { negated: m[1] !== undefined, actual: a.args[0]!.trim(), expected: a.args[1]!.trim(), ...(message !== undefined && { message }) };
+}
+
+const intentOf = (a: LegacyAssertion): string => (valueAssert(a) ? "value" : a.intent);
+
+/** What the legacy assertion expects: its value argument, or for a value assert the comparison itself. */
+function legacyWant(a: LegacyAssertion): Expected {
+  const va = valueAssert(a);
+  if (!va) return legacyExpected(a.expected);
+  const lit = /^"((?:[^"\\]|\\.)*)"$/.exec(va.expected);
+  if (lit) return { kind: "literal", value: lit[1]!, text: va.expected };
+  return { kind: "runtime", text: `${va.actual} ${va.negated ? "differs from" : "equals"} ${va.expected}` };
+}
+
 // ---------------------------------------------------------------------------
 // Playwright side in the comparable form
 // ---------------------------------------------------------------------------
@@ -114,6 +137,9 @@ function strength(v: PwValue | undefined, plainMatch: "exact" | "partial"): { ma
 export function pwAssertion(e: PwExpect): PwAssertion | undefined {
   const [a0, a1] = e.args;
   const onElement = e.subject.kind === "locator";
+  if (e.subject.kind === "value" && ["toBe", "toEqual", "toStrictEqual"].includes(e.matcher)) {
+    return { intent: "value", match: undefined, ...(a0 && { expected: a0 }), ...(a0?.literal !== undefined && { literal: a0.literal }) };
+  }
   switch (e.matcher) {
     case "toHaveTitle":
       return e.subject.kind === "page" ? { intent: "title", expected: a0, ...strength(a0, "exact") } : undefined;
@@ -162,13 +188,15 @@ interface Candidate {
 }
 
 function elementCheck(legacy: string | undefined, e: PwExpect, intent: string): Same {
-  if (intent === "title") return "same";
+  if (intent === "title" || intent === "value") return "same";
   const pw = e.subject.kind === "locator" ? e.subject.key : undefined;
   if (legacy === undefined || pw === undefined) return "unknown";
   return legacy === pw ? "same" : "different";
 }
 
 function matcherCheck(a: LegacyAssertion, c: Candidate): MatcherCheck {
+  const va = valueAssert(a);
+  if (va) return c.e.negated === va.negated ? "same" : "different";
   if (c.e.negated) return "negated";
   if (a.intent === "attribute" && a.attribute !== undefined && c.pw.attribute !== undefined && a.attribute !== c.pw.attribute) return "different";
   const want = a.match;
@@ -193,6 +221,7 @@ const NOTES: Record<string, string> = {
   pattern: "Playwright uses a regex or no expected value; the server cannot tell whether it is as strict as legacy.",
   negated: "Playwright negates the assertion (.not).",
   "matcher-different": "Playwright checks a different attribute.",
+  "polarity-different": "Legacy and Playwright disagree on equals versus differs (assertEquals/assertNotEquals against toBe/.not.toBe).",
   "element-unknown": "The two locators cannot be compared statically; check on the live page that they find the same element.",
   "value-different": "The expected values differ.",
   hardcoded: "Legacy compares with a value the test builds or reads from the data sheet; Playwright compares with a fixed string.",
@@ -211,7 +240,7 @@ export function pairAssertions(assertions: LegacyAssertion[], expects: PwExpect[
 
   const describe = (a: LegacyAssertion): AssertionPair["legacy"] => {
     const key = legacyKey(a.locator);
-    const want = legacyExpected(a.expected);
+    const want = legacyWant(a);
     return {
       wrapper: a.wrapper,
       at: a.at,
@@ -224,12 +253,12 @@ export function pairAssertions(assertions: LegacyAssertion[], expects: PwExpect[
   };
 
   const build = (a: LegacyAssertion, n: number, c: Candidate): AssertionPair => {
-    const want = legacyExpected(a.expected);
-    const element = elementCheck(legacyKey(a.locator), c.e, a.intent);
+    const want = legacyWant(a);
+    const element = elementCheck(legacyKey(a.locator), c.e, intentOf(a));
     const matcher = matcherCheck(a, c);
     const value = valueCheck(want, c);
     const notes: string[] = [];
-    if (matcher !== "same") notes.push(NOTES[matcher === "different" ? "matcher-different" : matcher]!);
+    if (matcher !== "same") notes.push(NOTES[matcher === "different" ? (valueAssert(a) ? "polarity-different" : "matcher-different") : matcher]!);
     if (element === "unknown") notes.push(NOTES["element-unknown"]!);
     if (value === "different") notes.push(NOTES["value-different"]!);
     else if (value === "hardcoded" || value === "unresolved" || value === "runtime") notes.push(NOTES[value]!);
@@ -257,19 +286,22 @@ export function pairAssertions(assertions: LegacyAssertion[], expects: PwExpect[
   for (const strong of [true, false]) {
     assertions.forEach((a, n) => {
       if (pairs[n]) return;
-      if (a.intent === "testng" || !["title", "text", "attribute", "displayed", "selected"].includes(a.intent)) {
+      const intent = intentOf(a);
+      if (!["title", "text", "attribute", "displayed", "selected", "value"].includes(intent)) {
         if (!strong) pairs[n] = { n: n + 1, legacy: describe(a), status: "not_compared", notes: [`The server does not map ${a.wrapper} to an expect matcher; compare it by hand.`] };
         return;
       }
       const key = legacyKey(a.locator);
-      const want = legacyExpected(a.expected);
+      const want = legacyWant(a);
+      const message = valueAssert(a)?.message;
       let best: { c: Candidate; score: number } | undefined;
       for (const c of candidates) {
-        if (used.has(c.i) || c.pw.intent !== a.intent) continue;
-        const element = elementCheck(key, c.e, a.intent);
+        if (used.has(c.i) || c.pw.intent !== intent) continue;
+        const element = elementCheck(key, c.e, intent);
         if (element === "different") continue;
         const sameValue = want.kind === "literal" && c.pw.literal === want.value;
-        const isStrong = a.intent === "title" ? sameValue : element === "same";
+        // A value assert is certainly the same check when Playwright carries legacy's failure message.
+        const isStrong = intent === "title" ? sameValue : intent === "value" ? message !== undefined && c.e.code.includes(message) : element === "same";
         if (strong && !isStrong) continue;
         const score = (element === "same" ? 8 : 0) + (sameValue ? 4 : 0) + (matcherCheck(a, c) === "same" ? 2 : 0);
         if (!best || score > best.score) best = { c, score };

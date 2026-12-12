@@ -25,7 +25,7 @@ Equivalence is never claimed from "it passed".
 - **differs**: paired, but Playwright checks less (exact became partial), more (partial became exact), the opposite (\`.not\`), a different value, or a fixed string where legacy uses a built value.
 - **unverified**: paired, but the locators or the expected value cannot be compared without running.
 - **unmatched**: no Playwright expect checks that element with that kind of assertion.
-- **not_compared**: a legacy assertion the server cannot map (e.g. TestNG \`Assert.*\`); compare it by hand.
+- **not_compared**: a legacy assertion the server cannot map (e.g. TestNG \`Assert.assertTrue\`); compare it by hand. TestNG \`Assert.assertEquals/assertNotEquals\` written in a test are compared: they pair with a Playwright value expect (\`expect(x).toBe(y)\` / \`.not.toBe(y)\`) of the same polarity, by its failure message when both carry the same one, else in order; opposite polarity is **differs**.
 
 Extra Playwright expects are listed but do not fail the check; they can still change the outcome.
 
