@@ -57,6 +57,14 @@ describe("java reader", () => {
     assert.equal(v.calls[1]!.args, '"x,y"');
   });
 
+  it("starts a chain at a package-qualified constructor too (TC018's cleanup: new pages.FindLeadsPage())", () => {
+    const body = "new HomePage()\n.a();\n// clean up\nnew pages.FindLeadsPage()\n.typeLeadId(toId)\n.clickDelete();";
+    const chains = findChains(body, 1);
+    assert.deepEqual(chains.map((c) => c.receiver), [{ kind: "new", type: "HomePage" }, { kind: "new", type: "FindLeadsPage" }]);
+    assert.deepEqual(chains[1]!.calls.map((c) => c.name), ["typeLeadId", "clickDelete"]);
+    assert.equal(chains[1]!.calls[0]!.line, 5);
+  });
+
   it("splits arguments on top-level commas only", () => {
     assert.deepEqual(splitArgs('a(1, 2), "x,y", z'), ["a(1, 2)", '"x,y"', "z"]);
   });

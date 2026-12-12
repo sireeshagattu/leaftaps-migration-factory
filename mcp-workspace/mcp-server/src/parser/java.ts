@@ -290,7 +290,9 @@ function readCalls(body: string, pos: number, lineBase: number): { calls: ChainC
 export function findChains(body: string, lineBase: number, vars: ReadonlyMap<string, string> = new Map()): Chain[] {
   const chains: Chain[] = [];
   const masked = maskStrings(body);
-  const ctor = /\bnew\s+(\w+)\s*\(/g;
+  // A package-qualified constructor (`new pages.FindLeadsPage()`) starts a chain too; the
+  // receiver type is the simple class name, which is how project classes are keyed.
+  const ctor = /\bnew\s+(?:\w+\s*\.\s*)*(\w+)\s*\(/g;
   let m: RegExpExecArray | null;
   while ((m = ctor.exec(masked))) {
     const afterCtor = matchParen(masked, m.index + m[0].length - 1);
