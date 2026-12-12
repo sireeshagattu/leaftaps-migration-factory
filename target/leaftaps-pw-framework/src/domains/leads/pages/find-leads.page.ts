@@ -12,6 +12,8 @@ export class FindLeadsPage {
   readonly leadId: Locator;
   readonly companyName: Locator;
   readonly firstResultingCompanyName: Locator;
+  readonly phoneTab: Locator;
+  readonly phoneNumber: Locator;
 
   constructor(page: Page) {
     this.firstName = page.locator('xpath=(//input[@name=\'firstName\'])[3]').first();
@@ -21,5 +23,7 @@ export class FindLeadsPage {
     this.leadId = page.locator('xpath=//input[@name=\'id\']').first();
     this.companyName = page.locator('xpath=(//input[@name=\'companyName\'])[2]').first();
     this.firstResultingCompanyName = page.locator('xpath=(//div[contains(@class,\'x-grid3-col-companyName\')])[1]').first();
+    this.phoneTab = page.locator('xpath=//span[text()=\'Phone\']').first();
+    this.phoneNumber = page.locator('xpath=//input[@name=\'phoneNumber\']').first();
   }
 }
