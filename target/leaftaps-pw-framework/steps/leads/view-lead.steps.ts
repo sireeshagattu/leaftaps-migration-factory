@@ -96,3 +96,8 @@ When('Click Leads Tab in View Lead Page', async ({ viewLeadPage }) => {
 When('Click Edit in View Lead Page', async ({ viewLeadPage }) => {
   await viewLeadPage.editLink.click();
 });
+
+// Legacy ViewLeadPage.clickDuplicateLead (src/main/java/pages/ViewLeadPage.java:129)
+When('Click Duplicate Lead in View Lead Page', async ({ viewLeadPage }) => {
+  await viewLeadPage.duplicateLeadLink.click();
+});

@@ -17,6 +17,7 @@ export class ViewLeadPage {
   readonly industry: Locator;
   readonly ownership: Locator;
   readonly leadsTabLink: Locator;
+  readonly duplicateLeadLink: Locator;
 
   constructor(private readonly page: Page) {
     this.companyName = page.locator('#viewLead_companyName_sp');
@@ -34,6 +35,7 @@ export class ViewLeadPage {
     this.industry = page.locator('#viewLead_industryEnumId_sp');
     this.ownership = page.locator('#viewLead_ownershipEnumId_sp');
     this.leadsTabLink = page.getByRole('link', { name: 'Leads', exact: true });
+    this.duplicateLeadLink = page.getByRole('link', { name: 'Duplicate Lead', exact: true });
   }
 
   async title(): Promise<string> {
