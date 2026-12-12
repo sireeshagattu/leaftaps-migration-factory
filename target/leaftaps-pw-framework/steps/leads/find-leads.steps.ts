@@ -36,3 +36,13 @@ Then('Verify the Find Leads Page Title', async ({ page }) => {
 When(/^Type lead id in Find Leads Page as (.*)$/, async ({ findLeadsPage, ctx }, leadId: string) => {
   await findLeadsPage.leadId.fill(valueOf(ctx, leadId));
 });
+
+// Legacy FindLeadsPage.typeCompanyName (src/main/java/pages/FindLeadsPage.java:35)
+When(/^Type company name in Find Leads Page as (.*)$/, async ({ findLeadsPage, ctx }, companyName: string) => {
+  await findLeadsPage.companyName.fill(uniqueValue(ctx, companyName));
+});
+
+// Legacy FindLeadsPage.verifyFirstResultingCompanyName (src/main/java/pages/FindLeadsPage.java:84)
+Then(/^Verify the first resulting company name is (.*)$/, async ({ findLeadsPage, ctx }, companyName: string) => {
+  await expect(findLeadsPage.firstResultingCompanyName).toHaveText(valueOf(ctx, companyName));
+});
