@@ -991,7 +991,7 @@ export function convertTest(analysis: TestAnalysis, targetDir: string): Conversi
 }
 
 /** Marks the support file's version; bump it when its functions change, so an outdated copy is reported. */
-const SUPPORT_VERSION = "migrate_test support v2";
+const SUPPORT_VERSION = "migrate_test support v3";
 
 const SUPPORT_FILE = [
   `// ${SUPPORT_VERSION}: uniqueValue, uniqueEmail, uniquePhone, saveValue, valueOf, todo`,
@@ -1004,6 +1004,7 @@ const SUPPORT_FILE = [
   " *",
   " * - A sheet value the legacy test made unique (UniqueData.of/email/phone) is made unique the first",
   " *   time a step types it; every later step that types or checks the same sheet value gets that form.",
+  " *   An empty cell stays empty: it means \"leave the field blank\" (a negative test such as TC008).",
   " * - A value a step reads off the page (a lead id) is saved under a name; later steps write it as {name}.",
   " */",
   "type Ctx = ScenarioContext<ScenarioState>;",
@@ -1017,12 +1018,14 @@ const SUPPORT_FILE = [
   "",
   "/** UniqueData.of: DATA_PREFIX + the sheet value + a unique suffix, made once per scenario. */",
   "export function uniqueValue(ctx: Ctx, value: string): string {",
+  "  if (value.trim() === '') return value;",
   "  const values = known(ctx);",
   "  return (values[value] ??= `${prefix()}${generateUniqueName(value)}`);",
   "}",
   "",
   "/** UniqueData.email: a unique lower-case address at example.com, made once per scenario. */",
   "export function uniqueEmail(ctx: Ctx, value: string): string {",
+  "  if (value.trim() === '') return value;",
   "  const values = known(ctx);",
   "  return (values[value] ??= `${prefix()}${generateUniqueName(value)}`.toLowerCase() + '@example.com');",
   "}",

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { after, describe, it } from "node:test";
+import ts from "typescript";
 import { analyzeTest, resolveTest } from "../src/analyze/test.js";
 import { type Conversion, ConvertError, convertTest, onlyInserts } from "../src/migrate/convert.js";
 import { copyMigrateTarget, fixtureProject } from "./helpers.js";
@@ -66,6 +67,28 @@ describe("migrate_test conversion (TC001 into a framework-shaped target)", () =>
     assert.ok(c.warnings.some((w) => w.includes("legacy types the sheet value as it is")));
     assert.match(content("steps/support/legacy-values.ts"), /export function uniqueValue\(ctx: Ctx, value: string\)/);
     assert.match(content("src/fixtures/scenario-state.ts"), /uniqueValues: Record<string, string>;/);
+  });
+
+  it("leaves an empty sheet cell empty, so a negative test's blank field stays blank (TC008)", () => {
+    // Run the generated support file itself, with the framework's generateUniqueName stubbed.
+    const js = ts.transpileModule(content("steps/support/legacy-values.ts"), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+    type Fn = (ctx: unknown, v: string) => string;
+    const mod = { exports: {} as { uniqueValue: Fn; uniqueEmail: Fn; valueOf: Fn } };
+    const stubs: Record<string, unknown> = { "@testleaf/pw-asset": { generateUniqueName: (v: string) => `${v}-u1` } };
+    const load = new Function("module", "exports", "require", js) as (m: unknown, e: unknown, r: (id: string) => unknown) => void;
+    load(mod, mod.exports, (id) => stubs[id]);
+    const store = new Map<string, unknown>();
+    const ctx = { has: (k: string) => store.has(k), get: (k: string) => store.get(k), set: (k: string, v: unknown) => store.set(k, v) };
+    process.env.DATA_PREFIX = "L07-";
+    try {
+      assert.equal(mod.exports.uniqueValue(ctx, ""), "");
+      assert.equal(mod.exports.uniqueValue(ctx, " "), " ");
+      assert.equal(mod.exports.uniqueEmail(ctx, ""), "");
+      assert.equal(mod.exports.uniqueValue(ctx, "lg-co"), "L07-lg-co-u1", "a real value is still made unique");
+      assert.equal(mod.exports.valueOf(ctx, ""), "", "a check of an empty value looks for empty");
+    } finally {
+      delete process.env.DATA_PREFIX;
+    }
   });
 
   it("creates a page object and its fixture for a legacy page the framework lacks", () => {
