@@ -4,6 +4,7 @@ import { CreateLeadPage } from './pages/create-lead.page';
 import { ViewLeadPage } from './pages/view-lead.page';
 import { MyLeadsPage } from './pages/my-leads.page';
 import { FindLeadsPage } from './pages/find-leads.page';
+import { EditLeadPage } from './pages/edit-lead.page';
 
 export interface LeadsFixtures {
   crmHomePage: CrmHomePage;
@@ -11,6 +12,7 @@ export interface LeadsFixtures {
   viewLeadPage: ViewLeadPage;
   myLeadsPage: MyLeadsPage;
   findLeadsPage: FindLeadsPage;
+  editLeadPage: EditLeadPage;
 }
 
 export const test = base.extend<LeadsFixtures>({
@@ -28,6 +30,9 @@ export const test = base.extend<LeadsFixtures>({
   },
   findLeadsPage: async ({ page }, use) => {
     await use(new FindLeadsPage(page));
+  },
+  editLeadPage: async ({ page }, use) => {
+    await use(new EditLeadPage(page));
   },
 });
 

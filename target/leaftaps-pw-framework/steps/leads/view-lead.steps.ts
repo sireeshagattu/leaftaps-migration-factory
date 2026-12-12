@@ -91,3 +91,8 @@ When(/^Save lead id in View Lead Page as \{(\w+)\}$/, async ({ viewLeadPage, ctx
 When('Click Leads Tab in View Lead Page', async ({ viewLeadPage }) => {
   await viewLeadPage.leadsTabLink.click();
 });
+
+// Legacy ViewLeadPage.clickEdit (src/main/java/pages/ViewLeadPage.java:123)
+When('Click Edit in View Lead Page', async ({ viewLeadPage }) => {
+  await viewLeadPage.editLink.click();
+});
