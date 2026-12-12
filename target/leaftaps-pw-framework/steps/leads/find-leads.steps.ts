@@ -26,3 +26,13 @@ Then(/^Verify the first resulting lead id is (.*)$/, async ({ findLeadsPage, ctx
 When('Click the first resulting lead', async ({ findLeadsPage }) => {
   await findLeadsPage.firstResultingLeadId.click();
 });
+
+// Legacy FindLeadsPage.verifyTitle (src/main/java/pages/FindLeadsPage.java:11)
+Then('Verify the Find Leads Page Title', async ({ page }) => {
+  await expect(page).toHaveTitle('Find Leads | opentaps CRM');
+});
+
+// Legacy FindLeadsPage.typeLeadId (src/main/java/pages/FindLeadsPage.java:17)
+When(/^Type lead id in Find Leads Page as (.*)$/, async ({ findLeadsPage, ctx }, leadId: string) => {
+  await findLeadsPage.leadId.fill(valueOf(ctx, leadId));
+});
