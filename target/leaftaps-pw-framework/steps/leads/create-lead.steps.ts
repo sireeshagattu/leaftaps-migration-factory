@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { buildLead } from '@domains/leads/data/lead.builder';
 import { Given, Then, When } from '../bdd';
+import { uniqueValue } from '../support/legacy-values';
 
 Given('I open the Create Lead form', async ({ crmHomePage, createLeadPage }) => {
   await crmHomePage.openCrm();
@@ -23,4 +24,24 @@ Then('the lead details should match what I entered', async ({ viewLeadPage, ctx 
   await expect(viewLeadPage.companyName).toContainText(lead.companyName);
   await expect(viewLeadPage.firstName).toHaveText(lead.firstName);
   await expect(viewLeadPage.lastName).toHaveText(lead.lastName);
+});
+
+// Legacy CreateLeadPage.typeCompanyName (src/main/java/pages/CreateLeadPage.java:19)
+When(/^Type company name in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, companyName: string) => {
+  await createLeadPage.companyName.fill(uniqueValue(ctx, companyName));
+});
+
+// Legacy CreateLeadPage.typeFirstName (src/main/java/pages/CreateLeadPage.java:25)
+When(/^Type first name in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, firstName: string) => {
+  await createLeadPage.firstName.fill(uniqueValue(ctx, firstName));
+});
+
+// Legacy CreateLeadPage.typeLastName (src/main/java/pages/CreateLeadPage.java:31)
+When(/^Type last name in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, lastName: string) => {
+  await createLeadPage.lastName.fill(uniqueValue(ctx, lastName).trim());
+});
+
+// Legacy CreateLeadPage.clickCreateLead (src/main/java/pages/CreateLeadPage.java:103)
+When('Click Create Lead button in Create Lead Page', async ({ createLeadPage }) => {
+  await createLeadPage.submit.click();
 });

@@ -7,6 +7,7 @@ export class ViewLeadPage {
   readonly lastName: Locator;
   readonly editLink: Locator;
   readonly deleteLink: Locator;
+  readonly status: Locator;
 
   constructor(private readonly page: Page) {
     this.companyName = page.locator('#viewLead_companyName_sp');
@@ -14,6 +15,7 @@ export class ViewLeadPage {
     this.lastName = page.locator('#viewLead_lastName_sp');
     this.editLink = page.getByRole('link', { name: 'Edit', exact: true });
     this.deleteLink = page.getByRole('link', { name: 'Delete', exact: true });
+    this.status = page.locator('#viewLead_statusId_sp');
   }
 
   async title(): Promise<string> {

@@ -8,4 +8,6 @@ import type { LeadData } from '@domains/leads/data/lead.builder';
 export interface ScenarioState {
   /** The lead created by the scenario's "create a lead" step. */
   lead: LeadData;
+  /** Unique forms of data-sheet values (steps/support/legacy-values.ts). */
+  uniqueValues: Record<string, string>;
 }

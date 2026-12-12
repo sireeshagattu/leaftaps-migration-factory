@@ -2,11 +2,13 @@ import { test as base } from '@fixtures/base.fixture';
 import { CrmHomePage } from './pages/crm-home.page';
 import { CreateLeadPage } from './pages/create-lead.page';
 import { ViewLeadPage } from './pages/view-lead.page';
+import { MyLeadsPage } from './pages/my-leads.page';
 
 export interface LeadsFixtures {
   crmHomePage: CrmHomePage;
   createLeadPage: CreateLeadPage;
   viewLeadPage: ViewLeadPage;
+  myLeadsPage: MyLeadsPage;
 }
 
 export const test = base.extend<LeadsFixtures>({
@@ -18,6 +20,9 @@ export const test = base.extend<LeadsFixtures>({
   },
   viewLeadPage: async ({ page }, use) => {
     await use(new ViewLeadPage(page));
+  },
+  myLeadsPage: async ({ page }, use) => {
+    await use(new MyLeadsPage(page));
   },
 });
 
