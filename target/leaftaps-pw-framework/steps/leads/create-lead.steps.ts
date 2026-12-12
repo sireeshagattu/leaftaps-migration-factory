@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { buildLead } from '@domains/leads/data/lead.builder';
 import { Given, Then, When } from '../bdd';
-import { uniqueValue, valueOf } from '../support/legacy-values';
+import { uniqueValue, valueOf, uniqueEmail, uniquePhone } from '../support/legacy-values';
 
 Given('I open the Create Lead form', async ({ crmHomePage, createLeadPage }) => {
   await crmHomePage.openCrm();
@@ -54,4 +54,59 @@ When('Click Create Lead button expecting a validation error', async ({ createLea
 // Legacy CreateLeadPage.verifyErrorMessage (src/main/java/pages/CreateLeadPage.java:116)
 Then(/^Verify the error message contains (.*)$/, async ({ createLeadPage, ctx }, expectedText: string) => {
   await expect(createLeadPage.errorMessage).toContainText(valueOf(ctx, expectedText));
+});
+
+// Legacy CreateLeadPage.typeDepartment (src/main/java/pages/CreateLeadPage.java:37)
+When(/^Type department in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, department: string) => {
+  await createLeadPage.department.fill(valueOf(ctx, department));
+});
+
+// Legacy CreateLeadPage.typeAnnualRevenue (src/main/java/pages/CreateLeadPage.java:43)
+When(/^Type annual revenue in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, annualRevenue: string) => {
+  await createLeadPage.annualRevenue.fill(valueOf(ctx, annualRevenue));
+});
+
+// Legacy CreateLeadPage.typeNumberOfEmployees (src/main/java/pages/CreateLeadPage.java:49)
+When(/^Type number of employees in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, employees: string) => {
+  await createLeadPage.numberOfEmployees.fill(valueOf(ctx, employees));
+});
+
+// Legacy CreateLeadPage.typeDescription (src/main/java/pages/CreateLeadPage.java:55)
+When(/^Type description in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, description: string) => {
+  await createLeadPage.description.fill(valueOf(ctx, description));
+});
+
+// Legacy CreateLeadPage.typeEmail (src/main/java/pages/CreateLeadPage.java:73)
+When(/^Type email in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, email: string) => {
+  await createLeadPage.email.fill(uniqueEmail(ctx, email));
+});
+
+// Legacy CreateLeadPage.typePhoneAreaCode (src/main/java/pages/CreateLeadPage.java:61)
+When(/^Type phone area code in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, areaCode: string) => {
+  await createLeadPage.phoneAreaCode.fill(valueOf(ctx, areaCode));
+});
+
+// Legacy CreateLeadPage.typePhoneNumber (src/main/java/pages/CreateLeadPage.java:67)
+When(/^Type phone number in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, phoneNumber: string) => {
+  await createLeadPage.phoneNumber.fill(uniquePhone(ctx, phoneNumber));
+});
+
+// Legacy CreateLeadPage.selectSource (src/main/java/pages/CreateLeadPage.java:79)
+When(/^Select source in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, source: string) => {
+  await createLeadPage.source.selectOption({ label: valueOf(ctx, source) });
+});
+
+// Legacy CreateLeadPage.selectMarketingCampaign (src/main/java/pages/CreateLeadPage.java:85)
+When(/^Select marketing campaign in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, campaign: string) => {
+  await createLeadPage.marketingCampaign.selectOption({ label: valueOf(ctx, campaign) });
+});
+
+// Legacy CreateLeadPage.selectIndustry (src/main/java/pages/CreateLeadPage.java:91)
+When(/^Select industry in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, industry: string) => {
+  await createLeadPage.industry.selectOption({ label: valueOf(ctx, industry) });
+});
+
+// Legacy CreateLeadPage.selectOwnership (src/main/java/pages/CreateLeadPage.java:97)
+When(/^Select ownership in Create Lead Page as (.*)$/, async ({ createLeadPage, ctx }, ownership: string) => {
+  await createLeadPage.ownership.selectOption({ label: valueOf(ctx, ownership) });
 });

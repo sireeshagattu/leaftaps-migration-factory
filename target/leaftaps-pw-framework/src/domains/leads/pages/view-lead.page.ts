@@ -8,6 +8,14 @@ export class ViewLeadPage {
   readonly editLink: Locator;
   readonly deleteLink: Locator;
   readonly status: Locator;
+  readonly department: Locator;
+  readonly annualRevenue: Locator;
+  readonly numberOfEmployees: Locator;
+  readonly description: Locator;
+  readonly source: Locator;
+  readonly marketingCampaign: Locator;
+  readonly industry: Locator;
+  readonly ownership: Locator;
 
   constructor(private readonly page: Page) {
     this.companyName = page.locator('#viewLead_companyName_sp');
@@ -16,6 +24,14 @@ export class ViewLeadPage {
     this.editLink = page.getByRole('link', { name: 'Edit', exact: true });
     this.deleteLink = page.getByRole('link', { name: 'Delete', exact: true });
     this.status = page.locator('#viewLead_statusId_sp');
+    this.department = page.locator('#viewLead_departmentName_sp');
+    this.annualRevenue = page.locator('#viewLead_annualRevenue_sp');
+    this.numberOfEmployees = page.locator('#viewLead_numberEmployees_sp');
+    this.description = page.locator('#viewLead_description_sp');
+    this.source = page.locator('#viewLead_dataSources_sp');
+    this.marketingCampaign = page.locator('#viewLead_marketingCampaigns_sp');
+    this.industry = page.locator('#viewLead_industryEnumId_sp');
+    this.ownership = page.locator('#viewLead_ownershipEnumId_sp');
   }
 
   async title(): Promise<string> {

@@ -31,3 +31,53 @@ Then(/^Verify the status is (.*)$/, async ({ viewLeadPage, ctx }, status: string
 When('Click Delete in View Lead Page', async ({ viewLeadPage }) => {
   await viewLeadPage.deleteLink.click();
 });
+
+// Legacy ViewLeadPage.verifyDepartment (src/main/java/pages/ViewLeadPage.java:50)
+Then(/^Verify the department is (.*)$/, async ({ viewLeadPage, ctx }, department: string) => {
+  await expect(viewLeadPage.department).toHaveText(valueOf(ctx, department));
+});
+
+// Legacy ViewLeadPage.verifyAnnualRevenue (src/main/java/pages/ViewLeadPage.java:56)
+Then(/^Verify the annual revenue is (.*)$/, async ({ viewLeadPage, ctx }, annualRevenue: string) => {
+  await expect(viewLeadPage.annualRevenue).toHaveText(valueOf(ctx, annualRevenue));
+});
+
+// Legacy ViewLeadPage.verifyNumberOfEmployees (src/main/java/pages/ViewLeadPage.java:62)
+Then(/^Verify the number of employees is (.*)$/, async ({ viewLeadPage, ctx }, employees: string) => {
+  await expect(viewLeadPage.numberOfEmployees).toHaveText(valueOf(ctx, employees));
+});
+
+// Legacy ViewLeadPage.verifyDescription (src/main/java/pages/ViewLeadPage.java:68)
+Then(/^Verify the description is (.*)$/, async ({ viewLeadPage, ctx }, description: string) => {
+  await expect(viewLeadPage.description).toHaveText(valueOf(ctx, description));
+});
+
+// Legacy ViewLeadPage.verifySource (src/main/java/pages/ViewLeadPage.java:74)
+Then(/^Verify the source is (.*)$/, async ({ viewLeadPage, ctx }, source: string) => {
+  await expect(viewLeadPage.source).toHaveText(valueOf(ctx, source));
+});
+
+// Legacy ViewLeadPage.verifyMarketingCampaign (src/main/java/pages/ViewLeadPage.java:80)
+Then(/^Verify the marketing campaign is (.*)$/, async ({ viewLeadPage, ctx }, campaign: string) => {
+  await expect(viewLeadPage.marketingCampaign).toHaveText(valueOf(ctx, campaign));
+});
+
+// Legacy ViewLeadPage.verifyIndustry (src/main/java/pages/ViewLeadPage.java:86)
+Then(/^Verify the industry is (.*)$/, async ({ viewLeadPage, ctx }, industry: string) => {
+  await expect(viewLeadPage.industry).toHaveText(valueOf(ctx, industry));
+});
+
+// Legacy ViewLeadPage.verifyOwnership (src/main/java/pages/ViewLeadPage.java:92)
+Then(/^Verify the ownership is (.*)$/, async ({ viewLeadPage, ctx }, ownership: string) => {
+  await expect(viewLeadPage.ownership).toHaveText(valueOf(ctx, ownership));
+});
+
+// Legacy ViewLeadPage.verifyEmail (src/main/java/pages/ViewLeadPage.java:99)
+Then(/^Verify the email is (.*)$/, async ({ ctx, page }, email: string) => {
+  await expect(page.getByRole('link', { name: valueOf(ctx, email), exact: true })).toBeVisible();
+});
+
+// Legacy ViewLeadPage.verifyPhoneNumber (src/main/java/pages/ViewLeadPage.java:105)
+Then(/^Verify the phone number is (.*)$/, async ({ ctx, page }, phoneNumber: string) => {
+  await expect(page.locator(`xpath=//div[contains(@class,'tabletext') and contains(.,'${valueOf(ctx, phoneNumber)}')]`).first()).toContainText(valueOf(ctx, phoneNumber));
+});
