@@ -13,6 +13,25 @@ import type { Config } from "../config.js";
  *   run-N/        one folder per repetition: logs, results.json, html/, artifacts/
  */
 
+/**
+ * The JavaScript file behind `node_modules/.bin/<name>`, for `node <file>`.
+ * On Linux and macOS that entry is a symlink to the CLI's own .js file. On
+ * Windows npm writes a `#!/bin/sh` shim there instead (plus .cmd/.ps1), which
+ * node cannot run, so the target path is read out of the shim.
+ */
+export function binScript(targetDir: string, name: string): string {
+  const entry = path.join(targetDir, "node_modules", ".bin", name);
+  let text: string;
+  try {
+    text = readFileSync(entry, "utf8");
+  } catch {
+    return entry;
+  }
+  if (!text.startsWith("#!/bin/sh")) return entry;
+  const m = /"\$basedir\/([^"]+\.[cm]?js)"/.exec(text);
+  return m ? path.join(path.dirname(entry), m[1]!) : entry;
+}
+
 export interface RunRequest {
   run_id: string;
   kind: "playwright";

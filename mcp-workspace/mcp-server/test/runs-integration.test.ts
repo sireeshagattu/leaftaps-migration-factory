@@ -97,12 +97,13 @@ describe("run_playwright + get_run end to end (fake bddgen/playwright with real 
     const inv = invocation(r, run_id);
     assert.deepEqual(inv.args.slice(0, 1), ["test"]);
     for (const a of ["--project=chrome", "--grep=@tc-001(?![\\w-])", "--retries=0", "--workers=1", "--reporter=list,json,html"]) assert.ok(inv.args.includes(a), a);
-    assert.ok(inv.args.some((a) => a.startsWith("--output=") && a.endsWith("run-1/artifacts")));
+    const slashes = (s: string) => s.replaceAll("\\", "/");
+    assert.ok(inv.args.some((a) => a.startsWith("--output=") && slashes(a).endsWith("run-1/artifacts")));
     assert.equal(inv.env.HEADLESS, "true");
     assert.equal(inv.env.DATA_PREFIX, "L07-");
     assert.equal(inv.env.SLOW_MO, "250");
     assert.equal(inv.env.PLAYWRIGHT_HTML_OPEN, "never");
-    assert.ok(inv.env.PLAYWRIGHT_JSON_OUTPUT_FILE!.endsWith("run-1/results.json"));
+    assert.ok(slashes(inv.env.PLAYWRIGHT_JSON_OUTPUT_FILE!).endsWith("run-1/results.json"));
     assert.ok(inv.env_names.includes("DEMO_APP_PASSWORD"), "settings the target needs are passed");
     for (const leaked of ["SECRET_TOKEN", "NODE_OPTIONS"]) assert.ok(!inv.env_names.includes(leaked), `${leaked} must not reach the test process`);
     assert.ok(existsSync(path.join(r.targetDir, ".features-gen")), "bddgen ran in the target folder");

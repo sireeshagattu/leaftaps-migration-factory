@@ -39,15 +39,21 @@ const ENV_NAMES = new Set([
   "PATH", "HOME", "USER", "LOGNAME", "SHELL", "TMPDIR", "TEMP", "TMP", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "SYSTEMROOT",
   "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy", "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE",
   "PLAYWRIGHT_BROWSERS_PATH", "ENV", "AUTH_CACHE", "REPORTING_MODE", "LOG_LEVEL", "SLOW_MO",
+  // Windows: Playwright finds its browsers under LOCALAPPDATA and Chrome/Edge under the
+  // PROGRAMFILES folders; the rest is what a Windows process expects to have.
+  "USERPROFILE", "APPDATA", "LOCALAPPDATA", "PROGRAMFILES", "PROGRAMFILES(X86)", "PROGRAMW6432", "PROGRAMDATA",
+  "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "HOMEDRIVE", "HOMEPATH",
 ]);
 const ENV_PREFIXES = ["DEMO_APP_", "REPORTER_ENGINE_"];
+/** Windows variable names are case-insensitive (`Path`, `SystemRoot`); elsewhere they are exact. */
+const envKey = (k: string, platform: NodeJS.Platform) => (platform === "win32" ? k.toUpperCase() : k);
 const DEFAULT_SLOW_MO_MS = 250;
 
-export function childEnv(source: NodeJS.ProcessEnv, prefix: string): Record<string, string> {
+export function childEnv(source: NodeJS.ProcessEnv, prefix: string, platform: NodeJS.Platform = process.platform): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(source)) {
     if (v === undefined) continue;
-    if (ENV_NAMES.has(k) || ENV_PREFIXES.some((p) => k.startsWith(p))) out[k] = v;
+    if (ENV_NAMES.has(envKey(k, platform)) || ENV_PREFIXES.some((p) => k.startsWith(p))) out[k] = v;
   }
   out.HEADLESS = "true";
   out.SLOW_MO = String(slowMo(source));
@@ -151,6 +157,7 @@ export function startPlaywrightRun(config: Config, input: StartInput, env: NodeJ
     cwd: path.dirname(worker),
     env: childEnv(env, input.prefix),
     detached: true,
+    windowsHide: true,
     stdio: "ignore",
   });
   child.on("error", () => undefined); // a failed spawn shows up as a dead worker in get_run

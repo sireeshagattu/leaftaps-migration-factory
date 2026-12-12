@@ -76,6 +76,7 @@ export function makeRig(opts: { deps?: boolean; creds?: "env" | "dotenv" | "none
   return {
     root, targetDir, runsDir, config, env,
     control: (c) => writeFileSync(path.join(targetDir, ".fake-pw.json"), JSON.stringify(c)),
-    cleanup: () => rmSync(root, { recursive: true, force: true }),
+    // Retries: on Windows a fake child that outlived its worker can still hold a file open for a moment.
+    cleanup: () => rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }),
   };
 }

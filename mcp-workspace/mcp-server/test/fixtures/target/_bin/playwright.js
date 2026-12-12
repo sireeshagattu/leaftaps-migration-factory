@@ -26,13 +26,17 @@ const invocation = {
 const writeInvocation = () => fs.writeFileSync(path.join(runDir, "invocation.json"), JSON.stringify(invocation, null, 2));
 writeInvocation();
 
+// Paths go into JSON strings, so escape them: a Windows path's backslashes would otherwise make the report invalid JSON.
+const inJson = (s) => JSON.stringify(s).slice(1, -1);
+
 function writeReport(sample, exitCode) {
   const text = fs.readFileSync(path.join(process.cwd(), "_samples", `${sample}.json`), "utf8")
-    .split("/work/pw/out/artifacts").join(output)
-    .split("/work/pw").join(process.cwd());
+    .split("/work/pw/out/artifacts").join(inJson(output))
+    .split("/work/pw").join(inJson(process.cwd()));
   fs.writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, text);
-  for (const m of text.matchAll(/"path": "([^"]+)"/g)) {
-    if (m[1].startsWith(output)) { fs.mkdirSync(path.dirname(m[1]), { recursive: true }); fs.writeFileSync(m[1], "x"); }
+  for (const m of text.matchAll(/"path": "((?:[^"\\]|\\.)+)"/g)) {
+    const p = JSON.parse(`"${m[1]}"`);
+    if (p.startsWith(output)) { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, "x"); }
   }
   fs.mkdirSync(process.env.PLAYWRIGHT_HTML_REPORT, { recursive: true });
   fs.writeFileSync(path.join(process.env.PLAYWRIGHT_HTML_REPORT, "index.html"), "<html></html>");

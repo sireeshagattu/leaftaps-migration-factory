@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { describe, it } from "node:test";
+import { after, describe, it } from "node:test";
 import { grepForTag, normalizeTestId, scanTaggedScenarios } from "../src/parser/features.js";
 import { childEnv, loaderArgs } from "../src/runs/start.js";
+import { binScript } from "../src/runs/store.js";
 import { classifyIteration, publicArtifactPath, scrubText, summarizeReport } from "../src/runs/summarize.js";
 import { HERE, TARGET_FIXTURE } from "./helpers.js";
 
@@ -116,10 +118,48 @@ describe("worker environment", () => {
     assert.equal(env.DEMO_APP_PASSWORD, "p");
     for (const k of ["AWS_SECRET_ACCESS_KEY", "SECRET_TOKEN", "NODE_OPTIONS", "RUN_CONTEXT"]) assert.ok(!(k in env), k);
   });
+  it("on Windows, matches names case-insensitively and passes what Playwright needs to find browsers", () => {
+    const win: NodeJS.ProcessEnv = {
+      Path: "C:\\Windows", SystemRoot: "C:\\Windows", LOCALAPPDATA: "C:\\Users\\u\\AppData\\Local", ProgramFiles: "C:\\Program Files",
+      "ProgramFiles(x86)": "C:\\Program Files (x86)", USERPROFILE: "C:\\Users\\u", Secret_Token: "nope", node_options: "--inspect",
+    };
+    const env = childEnv(win, "L07-", "win32");
+    for (const k of ["Path", "SystemRoot", "LOCALAPPDATA", "ProgramFiles", "ProgramFiles(x86)", "USERPROFILE"]) assert.equal(env[k], win[k], k);
+    for (const k of ["Secret_Token", "node_options"]) assert.ok(!(k in env), k);
+    assert.ok(!("Path" in childEnv(win, "L07-", "linux")), "names stay exact on Linux and macOS");
+  });
   it("defaults to a short delay between actions", () => {
     assert.equal(childEnv({}, "L07-").SLOW_MO, "250");
   });
   it("forwards only loader flags to the worker", () => {
     assert.deepEqual(loaderArgs(["--test", "--import", "tsx", "--require=/a/b.cjs", "--inspect-brk", "-r", "x", "--max-old-space-size=4"]), ["--import", "tsx", "--require=/a/b.cjs", "-r", "x"]);
+  });
+});
+
+describe("binScript: the .js file node runs for a node_modules/.bin entry", () => {
+  const target = mkdtempSync(path.join(os.tmpdir(), "mf-bin-"));
+  const bin = path.join(target, "node_modules", ".bin");
+  mkdirSync(bin, { recursive: true });
+  after(() => rmSync(target, { recursive: true, force: true }));
+
+  it("reads the target out of npm's Windows shell shim", () => {
+    // The shim npm writes on Windows, as installed for @playwright/test.
+    writeFileSync(path.join(bin, "playwright"), [
+      "#!/bin/sh",
+      `basedir=$(dirname "$(echo "$0" | sed -e 's,\\\\,/,g')")`,
+      'if [ -x "$basedir/node" ]; then',
+      '  exec "$basedir/node"  "$basedir/../@playwright/test/cli.js" "$@"',
+      "else",
+      '  exec node  "$basedir/../@playwright/test/cli.js" "$@"',
+      "fi",
+    ].join("\n"));
+    assert.equal(binScript(target, "playwright"), path.join(target, "node_modules", "@playwright", "test", "cli.js"));
+  });
+  it("keeps an entry that is already JavaScript (a symlink on Linux and macOS, or a plain .js file)", () => {
+    writeFileSync(path.join(bin, "bddgen"), "#!/usr/bin/env node\nrequire('./x');\n");
+    assert.equal(binScript(target, "bddgen"), path.join(bin, "bddgen"));
+  });
+  it("keeps the path when there is no entry, so the missing-dependency check reports it", () => {
+    assert.equal(binScript(target, "nope"), path.join(bin, "nope"));
   });
 });

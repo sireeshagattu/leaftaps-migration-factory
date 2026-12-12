@@ -10,10 +10,12 @@
  * array and no shell. The child gets its own process group so a timeout kills
  * the browser too.
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { closeSync, mkdirSync, openSync } from "node:fs";
 import path from "node:path";
-import { type IterationRecord, readJson, type RunRequest, type RunState, type StepRecord, writeJsonAtomic } from "./store.js";
+import { binScript, type IterationRecord, readJson, type RunRequest, type RunState, type StepRecord, writeJsonAtomic } from "./store.js";
+
+const isWindows = process.platform === "win32";
 
 const runDirArg = process.argv[2];
 if (!runDirArg) {
@@ -48,7 +50,14 @@ let stopRequested: string | undefined;
 function killGroup(signal: NodeJS.Signals): void {
   if (!current) return;
   try {
-    process.kill(-current.pid, signal);
+    if (isWindows) {
+      // Windows has no process groups (process.kill(-pid) throws): kill the
+      // child's process tree instead. It has no graceful step, so SIGTERM and
+      // SIGKILL both force it.
+      execFileSync("taskkill", ["/pid", String(current.pid), "/T", "/F"], { stdio: "ignore", windowsHide: true });
+    } else {
+      process.kill(-current.pid, signal);
+    }
   } catch {
     /* already gone */
   }
@@ -63,6 +72,7 @@ function runStep(args: string[], logFile: string, extraEnv: Record<string, strin
       cwd: req.target_dir,
       env: { ...process.env, ...extraEnv },
       detached: true,
+      windowsHide: true,
       stdio: ["ignore", fd, fd],
     });
     closeSync(fd);
@@ -77,7 +87,10 @@ function runStep(args: string[], logFile: string, extraEnv: Record<string, strin
     const finish = (exitCode: number | null, signal: string | null) => {
       clearTimeout(timer);
       if (killTimer) clearTimeout(killTimer);
-      killGroup("SIGKILL"); // browsers left behind by the test process
+      // Browsers left behind by the test process. Not on Windows: there the
+      // kill is by pid tree, the child has already exited, and its pid may
+      // already belong to an unrelated process.
+      if (!isWindows) killGroup("SIGKILL");
       current = undefined;
       resolve({
         started_at: startedAt,
@@ -104,7 +117,7 @@ process.on("SIGTERM", () => shutdown("SIGTERM"));
 process.on("SIGINT", () => shutdown("SIGINT"));
 
 async function main(): Promise<void> {
-  const bin = (name: string) => path.join(req.target_dir, "node_modules", ".bin", name);
+  const bin = (name: string) => binScript(req.target_dir, name);
   save();
 
   // 1. Generate specs from the .feature files.
