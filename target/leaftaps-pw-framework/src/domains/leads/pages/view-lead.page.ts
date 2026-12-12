@@ -16,6 +16,7 @@ export class ViewLeadPage {
   readonly marketingCampaign: Locator;
   readonly industry: Locator;
   readonly ownership: Locator;
+  readonly leadsTabLink: Locator;
 
   constructor(private readonly page: Page) {
     this.companyName = page.locator('#viewLead_companyName_sp');
@@ -32,6 +33,7 @@ export class ViewLeadPage {
     this.marketingCampaign = page.locator('#viewLead_marketingCampaigns_sp');
     this.industry = page.locator('#viewLead_industryEnumId_sp');
     this.ownership = page.locator('#viewLead_ownershipEnumId_sp');
+    this.leadsTabLink = page.getByRole('link', { name: 'Leads', exact: true });
   }
 
   async title(): Promise<string> {

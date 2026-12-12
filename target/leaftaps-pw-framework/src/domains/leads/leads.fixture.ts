@@ -3,12 +3,14 @@ import { CrmHomePage } from './pages/crm-home.page';
 import { CreateLeadPage } from './pages/create-lead.page';
 import { ViewLeadPage } from './pages/view-lead.page';
 import { MyLeadsPage } from './pages/my-leads.page';
+import { FindLeadsPage } from './pages/find-leads.page';
 
 export interface LeadsFixtures {
   crmHomePage: CrmHomePage;
   createLeadPage: CreateLeadPage;
   viewLeadPage: ViewLeadPage;
   myLeadsPage: MyLeadsPage;
+  findLeadsPage: FindLeadsPage;
 }
 
 export const test = base.extend<LeadsFixtures>({
@@ -23,6 +25,9 @@ export const test = base.extend<LeadsFixtures>({
   },
   myLeadsPage: async ({ page }, use) => {
     await use(new MyLeadsPage(page));
+  },
+  findLeadsPage: async ({ page }, use) => {
+    await use(new FindLeadsPage(page));
   },
 });
 

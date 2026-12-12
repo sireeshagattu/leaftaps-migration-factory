@@ -6,8 +6,10 @@ import type { Locator, Page } from '@playwright/test';
  */
 export class MyLeadsPage {
   readonly createLeadLink: Locator;
+  readonly findLeadsLink: Locator;
 
   constructor(page: Page) {
     this.createLeadLink = page.getByRole('link', { name: 'Create Lead', exact: true });
+    this.findLeadsLink = page.getByRole('link', { name: 'Find Leads', exact: true });
   }
 }

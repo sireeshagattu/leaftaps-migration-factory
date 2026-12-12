@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import { Then, When } from '../bdd';
-import { valueOf } from '../support/legacy-values';
+import { valueOf, saveValue } from '../support/legacy-values';
 
 // Legacy ViewLeadPage.verifyTitle (src/main/java/pages/ViewLeadPage.java:19)
 Then('Verify the Page Title', async ({ page }) => {
@@ -80,4 +80,14 @@ Then(/^Verify the email is (.*)$/, async ({ ctx, page }, email: string) => {
 // Legacy ViewLeadPage.verifyPhoneNumber (src/main/java/pages/ViewLeadPage.java:105)
 Then(/^Verify the phone number is (.*)$/, async ({ ctx, page }, phoneNumber: string) => {
   await expect(page.locator(`xpath=//div[contains(@class,'tabletext') and contains(.,'${valueOf(ctx, phoneNumber)}')]`).first()).toContainText(valueOf(ctx, phoneNumber));
+});
+
+// Legacy ViewLeadPage.getLeadId (src/main/java/pages/ViewLeadPage.java:111)
+When(/^Save lead id in View Lead Page as \{(\w+)\}$/, async ({ viewLeadPage, ctx }, name: string) => {
+  saveValue(ctx, name, await viewLeadPage.leadId());
+});
+
+// Legacy ViewLeadPage.clickLeadsTab (src/main/java/pages/ViewLeadPage.java:117)
+When('Click Leads Tab in View Lead Page', async ({ viewLeadPage }) => {
+  await viewLeadPage.leadsTabLink.click();
 });

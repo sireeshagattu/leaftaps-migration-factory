@@ -10,3 +10,8 @@ When('Click Create Lead Link in My Leads Page', async ({ myLeadsPage }) => {
 Then('Verify the My Leads Page Title', async ({ page }) => {
   await expect(page).toHaveTitle('My Leads | opentaps CRM');
 });
+
+// Legacy MyLeadsPage.clickFindLeadsLink (src/main/java/pages/MyLeadsPage.java:25)
+When('Click Find Leads Link in My Leads Page', async ({ myLeadsPage }) => {
+  await myLeadsPage.findLeadsLink.click();
+});
