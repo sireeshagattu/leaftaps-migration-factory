@@ -66,3 +66,8 @@ When('Click Email tab in Find Leads Page', async ({ findLeadsPage }) => {
 When(/^Type email address in Find Leads Page as (.*)$/, async ({ findLeadsPage, ctx }, email: string) => {
   await findLeadsPage.emailAddress.fill(uniqueEmail(ctx, email));
 });
+
+// Legacy FindLeadsPage.verifyNoRecords (src/main/java/pages/FindLeadsPage.java:90)
+Then('Verify no records are displayed', async ({ findLeadsPage }) => {
+  await expect(findLeadsPage.noRecords).toHaveText('No records to display');
+});

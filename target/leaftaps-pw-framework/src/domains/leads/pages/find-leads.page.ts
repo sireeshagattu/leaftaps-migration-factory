@@ -16,6 +16,7 @@ export class FindLeadsPage {
   readonly phoneNumber: Locator;
   readonly emailTab: Locator;
   readonly emailAddress: Locator;
+  readonly noRecords: Locator;
 
   constructor(page: Page) {
     this.firstName = page.locator('xpath=(//input[@name=\'firstName\'])[3]').first();
@@ -29,5 +30,6 @@ export class FindLeadsPage {
     this.phoneNumber = page.locator('xpath=//input[@name=\'phoneNumber\']').first();
     this.emailTab = page.locator('xpath=//span[text()=\'Email\']').first();
     this.emailAddress = page.locator('xpath=//input[@name=\'emailAddress\']').first();
+    this.noRecords = page.locator('xpath=//div[text()=\'No records to display\']').first();
   }
 }
