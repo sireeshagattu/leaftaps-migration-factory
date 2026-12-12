@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test';
 import { buildLead } from '@domains/leads/data/lead.builder';
 import { Given, Then, When } from '../bdd';
-import { uniqueValue } from '../support/legacy-values';
+import { uniqueValue, valueOf } from '../support/legacy-values';
 
 Given('I open the Create Lead form', async ({ crmHomePage, createLeadPage }) => {
   await crmHomePage.openCrm();
@@ -44,4 +44,14 @@ When(/^Type last name in Create Lead Page as (.*)$/, async ({ createLeadPage, ct
 // Legacy CreateLeadPage.clickCreateLead (src/main/java/pages/CreateLeadPage.java:103)
 When('Click Create Lead button in Create Lead Page', async ({ createLeadPage }) => {
   await createLeadPage.submit.click();
+});
+
+// Legacy CreateLeadPage.clickCreateLeadExpectingError (src/main/java/pages/CreateLeadPage.java:110)
+When('Click Create Lead button expecting a validation error', async ({ createLeadPage }) => {
+  await createLeadPage.submit.click();
+});
+
+// Legacy CreateLeadPage.verifyErrorMessage (src/main/java/pages/CreateLeadPage.java:116)
+Then(/^Verify the error message contains (.*)$/, async ({ createLeadPage, ctx }, expectedText: string) => {
+  await expect(createLeadPage.errorMessage).toContainText(valueOf(ctx, expectedText));
 });

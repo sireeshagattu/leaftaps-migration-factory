@@ -7,12 +7,14 @@ export class CreateLeadPage {
   readonly firstName: Locator;
   readonly lastName: Locator;
   readonly submit: Locator;
+  readonly errorMessage: Locator;
 
   constructor(private readonly page: Page) {
     this.companyName = page.locator('#createLeadForm_companyName');
     this.firstName = page.locator('#createLeadForm_firstName');
     this.lastName = page.locator('#createLeadForm_lastName');
     this.submit = page.locator('.smallSubmit');
+    this.errorMessage = page.locator('.errorMessage').first();
   }
 
   async open(): Promise<void> {
