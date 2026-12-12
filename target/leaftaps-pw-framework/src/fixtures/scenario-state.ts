@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import type { LeadData } from '@domains/leads/data/lead.builder';
 
 /**
@@ -10,4 +11,6 @@ export interface ScenarioState {
   lead: LeadData;
   /** Unique forms of data-sheet values (steps/support/legacy-values.ts). */
   uniqueValues: Record<string, string>;
+  /** The Merge Leads lookup popup window, open between a Lookup click and picking a result. */
+  lookupWindow: Page;
 }

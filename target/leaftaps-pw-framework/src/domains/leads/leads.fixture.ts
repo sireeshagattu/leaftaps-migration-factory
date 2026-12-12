@@ -6,6 +6,8 @@ import { MyLeadsPage } from './pages/my-leads.page';
 import { FindLeadsPage } from './pages/find-leads.page';
 import { EditLeadPage } from './pages/edit-lead.page';
 import { DuplicateLeadPage } from './pages/duplicate-lead.page';
+import { MergeLeadsPage } from './pages/merge-leads.page';
+import { LookupLeadsPage } from './pages/lookup-leads.page';
 
 export interface LeadsFixtures {
   crmHomePage: CrmHomePage;
@@ -15,6 +17,8 @@ export interface LeadsFixtures {
   findLeadsPage: FindLeadsPage;
   editLeadPage: EditLeadPage;
   duplicateLeadPage: DuplicateLeadPage;
+  mergeLeadsPage: MergeLeadsPage;
+  lookupLeadsPage: LookupLeadsPage;
 }
 
 export const test = base.extend<LeadsFixtures>({
@@ -38,6 +42,12 @@ export const test = base.extend<LeadsFixtures>({
   },
   duplicateLeadPage: async ({ page }, use) => {
     await use(new DuplicateLeadPage(page));
+  },
+  mergeLeadsPage: async ({ page }, use) => {
+    await use(new MergeLeadsPage(page));
+  },
+  lookupLeadsPage: async ({ page }, use) => {
+    await use(new LookupLeadsPage(page));
   },
 });
 

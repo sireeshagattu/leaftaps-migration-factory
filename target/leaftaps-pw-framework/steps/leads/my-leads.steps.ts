@@ -15,3 +15,8 @@ Then('Verify the My Leads Page Title', async ({ page }) => {
 When('Click Find Leads Link in My Leads Page', async ({ myLeadsPage }) => {
   await myLeadsPage.findLeadsLink.click();
 });
+
+// Legacy MyLeadsPage.clickMergeLeadsLink (src/main/java/pages/MyLeadsPage.java:31)
+When('Click Merge Leads Link in My Leads Page', async ({ myLeadsPage }) => {
+  await myLeadsPage.mergeLeadsLink.click();
+});
