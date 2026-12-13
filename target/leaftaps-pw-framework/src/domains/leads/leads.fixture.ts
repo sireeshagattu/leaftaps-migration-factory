@@ -7,7 +7,6 @@ import { FindLeadsPage } from './pages/find-leads.page';
 import { EditLeadPage } from './pages/edit-lead.page';
 import { DuplicateLeadPage } from './pages/duplicate-lead.page';
 import { MergeLeadsPage } from './pages/merge-leads.page';
-import { LookupLeadsPage } from './pages/lookup-leads.page';
 
 export interface LeadsFixtures {
   crmHomePage: CrmHomePage;
@@ -18,7 +17,8 @@ export interface LeadsFixtures {
   editLeadPage: EditLeadPage;
   duplicateLeadPage: DuplicateLeadPage;
   mergeLeadsPage: MergeLeadsPage;
-  lookupLeadsPage: LookupLeadsPage;
+  // No lookupLeadsPage fixture: the Lookup Leads page lives in the popup a Merge Leads
+  // lookup opens, so steps/leads/lookup-leads.steps.ts builds it on that window.
 }
 
 export const test = base.extend<LeadsFixtures>({
@@ -45,9 +45,6 @@ export const test = base.extend<LeadsFixtures>({
   },
   mergeLeadsPage: async ({ page }, use) => {
     await use(new MergeLeadsPage(page));
-  },
-  lookupLeadsPage: async ({ page }, use) => {
-    await use(new LookupLeadsPage(page));
   },
 });
 
